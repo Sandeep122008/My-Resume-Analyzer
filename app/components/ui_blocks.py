@@ -8,6 +8,7 @@ import math
 import streamlit as st
 
 from src.ml.scorer import AnalysisResult
+from src.nlp.extractor import ContentDiagnostics, audit_bullets, compute_content_diagnostics
 
 
 def _clean_html(raw: str) -> str:
@@ -398,10 +399,40 @@ def _pill(issues: int, label_zero: str = "No issues", warn_only: bool = False) -
     return f'<span class="{cls}">{issues} {noun}</span>'
 
 
+def ensure_analysis_diagnostics(
+    analysis: AnalysisResult,
+) -> tuple[ContentDiagnostics, float, float]:
+    """Safely return or backfill diagnostics if an older AnalysisResult is in session_state."""
+    diag = getattr(analysis, "content_diagnostics", None)
+    expected_sections = {"summary", "skills", "experience", "education", "projects"}
+    found_sections = set(analysis.parsed_resume.sections.keys()) & expected_sections
+
+    if diag is None:
+        audits = getattr(analysis, "bullet_audits", [])
+        if audits and not hasattr(audits[0], "starting_verb"):
+            audits = audit_bullets([b.text for b in audits])
+        diag = compute_content_diagnostics(
+            audits,
+            word_count=analysis.parsed_resume.word_count,
+            has_email=bool(analysis.parsed_resume.email),
+            sections_count=len(found_sections),
+        )
+
+    content_score = getattr(analysis, "content_score", None)
+    if content_score is None or content_score == 0.0:
+        content_score = round(0.55 * analysis.impact_score + 0.45 * analysis.ats_completeness, 1)
+
+    sections_score = getattr(analysis, "sections_score", None)
+    if sections_score is None or (sections_score == 0.0 and found_sections):
+        sections_score = round((len(found_sections) / len(expected_sections)) * 100.0, 1)
+
+    return diag, float(content_score), float(sections_score)
+
+
 def render_left_score_card(analysis: AnalysisResult) -> None:
     """Render Jobalytics-style left score card with SVG arc gauge and diagnostic checklist."""
     score = int(round(analysis.overall_score))
-    diag = analysis.content_diagnostics
+    diag, content_score, sections_score = ensure_analysis_diagnostics(analysis)
     if score >= 80:
         accent = "#10b981"
         hero_bg = "linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%)"
@@ -441,8 +472,8 @@ def render_left_score_card(analysis: AnalysisResult) -> None:
     knob_y = 95.0 - 74.0 * math.sin(angle_rad)
 
     job_match_pct = int(round(0.55 * analysis.skill_coverage + 0.45 * analysis.similarity.semantic_similarity))
-    content_pct = int(round(analysis.content_score))
-    sections_pct = int(round(analysis.sections_score))
+    content_pct = int(round(content_score))
+    sections_pct = int(round(sections_score))
 
     expected = [
         ("Summary", "summary" in analysis.parsed_resume.sections),

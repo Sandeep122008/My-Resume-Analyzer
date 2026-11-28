@@ -24,6 +24,7 @@ from app.components.charts import (
 )
 from app.components.ui_blocks import (
     _clean_html,
+    ensure_analysis_diagnostics,
     inject_saas_css,
     render_diagnostic_feed_item,
     render_left_score_card,
@@ -182,6 +183,7 @@ def _persist_evaluation(
 
 
 def _build_markdown_report(analysis: AnalysisResult, coach: CoachingPlan, job_title: str) -> str:
+    _, _, sections_score = ensure_analysis_diagnostics(analysis)
     bullets_md = "\n".join(
         f"- **Original:** {b.original}\n  - **Improved:** {b.improved}\n  - **Why:** {b.rationale}"
         for b in coach.bullet_rewrites
@@ -198,7 +200,7 @@ def _build_markdown_report(analysis: AnalysisResult, coach: CoachingPlan, job_ti
 - **Semantic Alignment:** {analysis.similarity.semantic_similarity:.0f}%
 - **Experience Fit:** {analysis.experience_score:.0f}% ({analysis.years_experience} yrs vs {analysis.jd_min_experience} yrs target)
 - **Quantified Impact:** {analysis.impact_score:.0f}% ({analysis.quantified_bullets_count} quantified bullets)
-- **Sections Completeness:** {analysis.sections_score:.0f}%
+- **Sections Completeness:** {sections_score:.0f}%
 
 ## Skills Audit
 - **Matched Skills:** {', '.join(analysis.matched_skills) or 'None'}
@@ -345,8 +347,8 @@ def _render_resume_checker(repo: DatabaseRepository, has_key: bool) -> None:
                             st.rerun()
 
             # 2. CONTENT & IMPACT DIAGNOSTICS CARD
-            diag = analysis.content_diagnostics
-            bar_color = "#10b981" if analysis.content_score >= 75 else ("#f59e0b" if analysis.content_score >= 55 else "#ef4444")
+            diag, content_score, sections_score = ensure_analysis_diagnostics(analysis)
+            bar_color = "#10b981" if content_score >= 75 else ("#f59e0b" if content_score >= 55 else "#ef4444")
 
             readability_row = render_diagnostic_feed_item(
                 "✅" if (diag and diag.readability_issues == 0) else "⚠️",
@@ -409,10 +411,10 @@ def _render_resume_checker(repo: DatabaseRepository, has_key: bool) -> None:
                                 <span class="saas-icon-circle" style="background:#fef3c7;color:#d97706;">📄</span>
                                 <span>Content</span>
                             </div>
-                            <span style="font-weight:700;color:{bar_color};font-size:0.95rem;">{analysis.content_score:.0f}%</span>
+                            <span style="font-weight:700;color:{bar_color};font-size:0.95rem;">{content_score:.0f}%</span>
                         </div>
                         <div class="saas-progress-track">
-                            <div class="saas-progress-fill" style="width:{min(100, int(analysis.content_score))}%;background:{bar_color};"></div>
+                            <div class="saas-progress-fill" style="width:{min(100, int(content_score))}%;background:{bar_color};"></div>
                         </div>
                         {readability_row}
                         {exp_row}
@@ -454,7 +456,7 @@ def _render_resume_checker(repo: DatabaseRepository, has_key: bool) -> None:
                         st.dataframe(audit_df, use_container_width=True, hide_index=True)
 
             # 3. SECTIONS & PROFILE FIT CARD
-            sec_color = "#10b981" if analysis.sections_score >= 80 else "#f59e0b"
+            sec_color = "#10b981" if sections_score >= 80 else "#f59e0b"
             with st.container(border=True):
                 st.markdown(
                     _clean_html(
@@ -464,10 +466,10 @@ def _render_resume_checker(repo: DatabaseRepository, has_key: bool) -> None:
                                 <span class="saas-icon-circle" style="background:#ecfdf5;color:#059669;">📑</span>
                                 <span>Sections & Role Profile</span>
                             </div>
-                            <span style="font-weight:700;color:{sec_color};font-size:0.95rem;">{analysis.sections_score:.0f}%</span>
+                            <span style="font-weight:700;color:{sec_color};font-size:0.95rem;">{sections_score:.0f}%</span>
                         </div>
                         <div class="saas-progress-track">
-                            <div class="saas-progress-fill" style="width:{min(100, int(analysis.sections_score))}%;background:{sec_color};"></div>
+                            <div class="saas-progress-fill" style="width:{min(100, int(sections_score))}%;background:{sec_color};"></div>
                         </div>
                         """
                     ),
