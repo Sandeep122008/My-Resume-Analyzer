@@ -62,12 +62,20 @@ pip install -r requirements.txt
 python -m data.seed_db
 ```
 
-### 4. Launch the Streamlit BI Dashboard
+### 4. Launch the Streamlit BI Dashboard Locally
 ```bash
 streamlit run app/main.py
 ```
 
-### 5. Optional: Run the FastAPI Microservice & Tests
+### 5. Deploy 100% Free on Streamlit Community Cloud
+This project runs **completely free** with zero paid API keys required (`local-lsa-tfidf` semantic matching, `scikit-learn` role classifier, `SQLite` analytical warehouse, and deterministic career coaching all work out of the box):
+1. Go to [share.streamlit.io](https://share.streamlit.io) and sign in with your GitHub account.
+2. Click **Create app** → **Deploy a public app from GitHub**.
+3. Select repository **`Sandeep122008/My-Resume-Analyzer`**, branch **`main`**, and main file path **`app/main.py`**.
+4. *(Optional)* In **Advanced settings → Secrets**, add `GEMINI_API_KEY = "your_free_ai_studio_key"` if you want Gemini AI Coach enabled in the cloud, or leave Secrets empty for **100% Free Local ML Mode**.
+5. Click **Deploy** to get your permanent public `https://*.streamlit.app` portfolio link!
+
+### 6. Optional: Run the FastAPI Microservice & Tests
 ```bash
 uvicorn src.api:app --reload
 pytest -v

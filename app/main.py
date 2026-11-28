@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -90,16 +91,36 @@ LIMIT 15;""",
 }
 
 
-def _ensure_initialized(repo: DatabaseRepository) -> None:
+@st.cache_resource
+def _bootstrap_warehouse() -> bool:
+    repo = DatabaseRepository()
     if not repo.db_path.exists():
-        with st.spinner("Initializing SQLite database, ML classifier, and sample cohort..."):
-            seed_database(reset=True)
+        seed_database(reset=True)
     else:
         repo.init_db()
         counts = repo.get_summary_counts()
         if counts.get("resumes", 0) == 0:
-            with st.spinner("Seeding empty database with sample talent cohort..."):
-                seed_database(reset=False)
+            seed_database(reset=False)
+    load_role_artifact()
+    return True
+
+
+def _sync_streamlit_secrets() -> str:
+    """Sync Streamlit Cloud Secrets into environment variables when available."""
+    try:
+        if "GEMINI_API_KEY" in st.secrets and str(st.secrets["GEMINI_API_KEY"]).strip():
+            os.environ["GEMINI_API_KEY"] = str(st.secrets["GEMINI_API_KEY"]).strip()
+        if "GEMINI_MODEL" in st.secrets and str(st.secrets["GEMINI_MODEL"]).strip():
+            os.environ["GEMINI_MODEL"] = str(st.secrets["GEMINI_MODEL"]).strip()
+    except Exception:
+        pass
+    return os.getenv("GEMINI_API_KEY", GEMINI_API_KEY).strip()
+
+
+def _ensure_initialized(repo: DatabaseRepository) -> None:
+    _bootstrap_warehouse()
+    if not repo.db_path.exists():
+        seed_database(reset=True)
 
 
 def _load_sample_files(folder: Path) -> dict[str, Path]:
@@ -165,21 +186,24 @@ def main() -> None:
         col_d.metric("Shortlist %", f"{summary.get('shortlist_rate', 0.0)}%")
 
         st.divider()
-        has_key = bool(GEMINI_API_KEY)
-        st.info(
-            f"Gemini API Key: **{'Configured' if has_key else 'Not Set (Offline Mode)'}**\n\nModel: `{GEMINI_MODEL}`"
-        )
+        active_key = _sync_streamlit_secrets()
+        has_key = bool(active_key)
+        active_model = os.getenv("GEMINI_MODEL", GEMINI_MODEL)
+        if has_key:
+            st.success(f"Mode: **Hybrid (Local ML + Gemini `{active_model}`)**")
+        else:
+            st.info("Mode: **100% Free Local ML & SQL** (`local-lsa-tfidf` + `offline-rule-engine`)")
         use_gemini_embed = st.toggle(
             "Use Gemini Embeddings (gemini-embedding-001)",
-            value=has_key,
+            value=False,
             disabled=not has_key,
-            help="Computes dense semantic similarity via Gemini API; falls back to local LSA+TF-IDF if disabled.",
+            help="Optional: uses Gemini API embeddings if configured; local LSA+TF-IDF runs 100% free offline.",
         )
         use_gemini_coach = st.toggle(
-            f"Use Gemini AI Coach ({GEMINI_MODEL})",
+            f"Use Gemini AI Coach ({active_model})",
             value=has_key,
             disabled=not has_key,
-            help="Generates structured JSON bullet rewrites and interview prep via Gemini Interactions API.",
+            help="Optional: generates structured JSON bullet rewrites via Gemini; offline coach runs 100% free.",
         )
 
         st.divider()

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from dataclasses import dataclass
 
 import numpy as np
@@ -68,7 +69,7 @@ def compute_gemini_embedding_similarity(
     api_key: str | None = None,
 ) -> float | None:
     """Compute dense semantic cosine similarity via Gemini Embedding API."""
-    key = (api_key or GEMINI_API_KEY).strip()
+    key = (api_key or os.getenv("GEMINI_API_KEY", "") or GEMINI_API_KEY).strip()
     if not key:
         return None
     try:

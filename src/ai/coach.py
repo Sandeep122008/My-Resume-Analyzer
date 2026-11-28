@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from typing import List
 
 from pydantic import BaseModel, Field
@@ -100,8 +101,8 @@ def generate_ai_coaching(
     model_name: str | None = None,
 ) -> CoachingPlan:
     """Generate structured coaching feedback using the Gemini Interactions API."""
-    key = (api_key or GEMINI_API_KEY).strip()
-    model = (model_name or GEMINI_MODEL).strip() or "gemini-4-hydrogen"
+    key = (api_key or os.getenv("GEMINI_API_KEY", "") or GEMINI_API_KEY).strip()
+    model = (model_name or os.getenv("GEMINI_MODEL", "") or GEMINI_MODEL).strip() or "gemini-4-hydrogen"
     if not key:
         return generate_offline_coaching(analysis)
 
