@@ -45,6 +45,19 @@ class BulletAudit:
     has_quantified_impact: bool
     has_action_verb: bool
     matched_metrics: list[str]
+    starting_verb: str = ""
+
+
+@dataclass
+class ContentDiagnostics:
+    """Real NLP diagnostics for repetition, bullet consistency, and length."""
+
+    repeated_verbs: dict[str, int]
+    repetition_issues: int
+    unquantified_bullets: int
+    bullet_consistency_issues: int
+    length_issue: bool
+    readability_issues: int
 
 
 def _compile_skill_patterns() -> list[tuple[str, str, list[re.Pattern[str]]]]:
@@ -181,6 +194,44 @@ def audit_bullets(bullets: list[str]) -> list[BulletAudit]:
                 has_quantified_impact=bool(metrics),
                 has_action_verb=has_action,
                 matched_metrics=metrics,
+                starting_verb=first_word,
             )
         )
     return audits
+
+
+def compute_content_diagnostics(
+    audits: list[BulletAudit],
+    *,
+    word_count: int,
+    has_email: bool,
+    sections_count: int,
+) -> ContentDiagnostics:
+    """Compute real repetition, bullet consistency, length, and readability diagnostics."""
+    verb_counts: dict[str, int] = {}
+    for b in audits:
+        if b.starting_verb:
+            verb_counts[b.starting_verb] = verb_counts.get(b.starting_verb, 0) + 1
+    repeated = {verb: cnt for verb, cnt in verb_counts.items() if cnt >= 3}
+    repetition_issues = sum(cnt - 2 for cnt in repeated.values())
+
+    unquantified = sum(1 for b in audits if not b.has_quantified_impact)
+    weak_verbs = sum(1 for b in audits if not b.has_action_verb)
+    too_short_or_long = sum(1 for b in audits if len(b.text.split()) < 6 or len(b.text.split()) > 45)
+    bullet_consistency_issues = weak_verbs + too_short_or_long
+
+    length_issue = word_count < 200 or word_count > 1100
+    readability_issues = 0
+    if not has_email:
+        readability_issues += 1
+    if sections_count < 3:
+        readability_issues += 1
+
+    return ContentDiagnostics(
+        repeated_verbs=repeated,
+        repetition_issues=repetition_issues,
+        unquantified_bullets=unquantified,
+        bullet_consistency_issues=bullet_consistency_issues,
+        length_issue=length_issue,
+        readability_issues=readability_issues,
+    )

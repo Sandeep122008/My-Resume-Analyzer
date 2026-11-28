@@ -10,7 +10,9 @@ from src.ml.classifier import RolePrediction, predict_role
 from src.ml.embeddings import SimilarityScores, compute_similarity_scores
 from src.nlp.extractor import (
     BulletAudit,
+    ContentDiagnostics,
     audit_bullets,
+    compute_content_diagnostics,
     estimate_jd_min_experience,
     estimate_years_experience,
     extract_jd_skills,
@@ -43,6 +45,9 @@ class AnalysisResult:
     ats_completeness: float
     overall_score: float
     shortlist_flag: int
+    content_diagnostics: ContentDiagnostics | None = None
+    content_score: float = 0.0
+    sections_score: float = 0.0
     recommendations: list[str] = field(default_factory=list)
 
 
@@ -170,6 +175,18 @@ def analyze_resume_against_jd(
     impact_score, quant_count = _compute_impact_score(bullet_audits)
     ats_completeness = _compute_ats_completeness(parsed)
 
+    expected_sections = {"summary", "skills", "experience", "education", "projects"}
+    found_sections = set(parsed.sections.keys()) & expected_sections
+    sections_score = round((len(found_sections) / len(expected_sections)) * 100.0, 1)
+
+    diagnostics = compute_content_diagnostics(
+        bullet_audits,
+        word_count=parsed.word_count,
+        has_email=bool(parsed.email),
+        sections_count=len(found_sections),
+    )
+    content_score = round(0.55 * impact_score + 0.45 * ats_completeness, 1)
+
     similarity = compute_similarity_scores(
         parsed.raw_text, jd_text, use_gemini_embeddings=use_gemini_embeddings
     )
@@ -216,5 +233,8 @@ def analyze_resume_against_jd(
         ats_completeness=ats_completeness,
         overall_score=overall_score,
         shortlist_flag=shortlist_flag,
+        content_diagnostics=diagnostics,
+        content_score=content_score,
+        sections_score=sections_score,
         recommendations=recommendations,
     )

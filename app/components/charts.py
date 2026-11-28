@@ -1,4 +1,4 @@
-"""Plotly visualization builders for the Resume Analyzer BI dashboard."""
+"""Plotly visualization builders styled for the ResumeIQ SaaS UI."""
 
 from __future__ import annotations
 
@@ -9,32 +9,14 @@ import plotly.graph_objects as go
 from src.ml.scorer import AnalysisResult
 
 
-def make_gauge_chart(score: float, title: str = "Overall ATS & Fit Score") -> go.Figure:
-    """Create a KPI gauge chart for overall match score."""
-    color = "#16a34a" if score >= 75 else ("#d97706" if score >= 55 else "#dc2626")
-    fig = go.Figure(
-        go.Indicator(
-            mode="gauge+number",
-            value=score,
-            number={"suffix": "/100", "font": {"size": 28}},
-            title={"text": title, "font": {"size": 16}},
-            gauge={
-                "axis": {"range": [0, 100]},
-                "bar": {"color": color},
-                "steps": [
-                    {"range": [0, 55], "color": "rgba(220, 38, 38, 0.12)"},
-                    {"range": [55, 75], "color": "rgba(217, 119, 6, 0.14)"},
-                    {"range": [75, 100], "color": "rgba(22, 163, 74, 0.14)"},
-                ],
-                "threshold": {
-                    "line": {"color": "#111827", "width": 3},
-                    "thickness": 0.75,
-                    "value": 75,
-                },
-            },
-        )
+def _apply_saas_layout(fig: go.Figure, height: int = 340) -> go.Figure:
+    fig.update_layout(
+        height=height,
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(family="Inter, sans-serif", color="#1e293b", size=12),
+        margin=dict(l=16, r=20, t=46, b=20),
     )
-    fig.update_layout(height=270, margin=dict(l=20, r=20, t=50, b=10))
     return fig
 
 
@@ -45,7 +27,7 @@ def make_radar_chart(result: AnalysisResult) -> go.Figure:
         "Skill Coverage",
         "Experience Fit",
         "Quantified Impact",
-        "ATS Completeness",
+        "ATS Structure",
     ]
     values = [
         result.similarity.semantic_similarity,
@@ -59,44 +41,41 @@ def make_radar_chart(result: AnalysisResult) -> go.Figure:
             r=values + [values[0]],
             theta=categories + [categories[0]],
             fill="toself",
-            fillcolor="rgba(37, 99, 235, 0.22)",
-            line=dict(color="#2563eb", width=2),
-            name="Candidate",
+            fillcolor="rgba(37, 99, 235, 0.18)",
+            line=dict(color="#2563eb", width=2.5),
+            name="Profile",
         )
     )
     fig.update_layout(
-        polar=dict(radialaxis=dict(visible=True, range=[0, 100])),
+        polar=dict(
+            bgcolor="rgba(248, 250, 252, 0.6)",
+            radialaxis=dict(visible=True, range=[0, 100], gridcolor="#e2e8f0"),
+            angularaxis=dict(gridcolor="#e2e8f0"),
+        ),
         showlegend=False,
-        height=310,
-        margin=dict(l=45, r=45, t=35, b=25),
         title="5-Dimension Fit Profile",
     )
-    return fig
+    return _apply_saas_layout(fig, height=300)
 
 
 def make_role_prob_chart(probabilities: dict[str, float]) -> go.Figure:
-    """Create a horizontal bar chart of predicted role probabilities."""
+    """Create a horizontal bar chart of predicted role alignment."""
     df = pd.DataFrame(
-        [{"Role": role, "Probability": round(prob * 100, 1)} for role, prob in probabilities.items()]
-    ).sort_values("Probability", ascending=True)
+        [{"Role": role, "Fit %": round(prob * 100, 1)} for role, prob in probabilities.items()]
+    ).sort_values("Fit %", ascending=True)
     fig = px.bar(
         df,
-        x="Probability",
+        x="Fit %",
         y="Role",
         orientation="h",
-        text="Probability",
-        title="ML Role Classifier Probabilities (%)",
-        color="Probability",
-        color_continuous_scale="Blues",
+        text="Fit %",
+        title="Role Alignment Breakdown",
+        color="Fit %",
+        color_continuous_scale=["#93c5fd", "#2563eb"],
     )
-    fig.update_traces(texttemplate="%{text:.1f}%", textposition="outside")
-    fig.update_layout(
-        height=270,
-        margin=dict(l=10, r=30, t=45, b=10),
-        xaxis_range=[0, 110],
-        coloraxis_showscale=False,
-    )
-    return fig
+    fig.update_traces(texttemplate="%{text:.0f}%", textposition="outside")
+    fig.update_layout(xaxis_range=[0, 112], coloraxis_showscale=False, yaxis_title="")
+    return _apply_saas_layout(fig, height=270)
 
 
 def make_skill_gap_chart(gap_df: pd.DataFrame, top_n: int = 15) -> go.Figure:
@@ -107,7 +86,7 @@ def make_skill_gap_chart(gap_df: pd.DataFrame, top_n: int = 15) -> go.Figure:
         go.Bar(
             y=subset["skill_name"],
             x=subset["demand_pct"],
-            name="JD Demand (%)",
+            name="Job Demand (%)",
             orientation="h",
             marker_color="#2563eb",
         )
@@ -123,30 +102,28 @@ def make_skill_gap_chart(gap_df: pd.DataFrame, top_n: int = 15) -> go.Figure:
     )
     fig.update_layout(
         barmode="group",
-        title=f"Top {len(subset)} Skills: Market Demand vs. Candidate Supply (%)",
-        xaxis_title="Percentage (%)",
-        height=460,
-        margin=dict(l=10, r=20, t=45, b=20),
+        title=f"Top {len(subset)} In-Demand Skills vs. Candidate Supply",
+        xaxis_title="Share (%)",
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
     )
-    return fig
+    return _apply_saas_layout(fig, height=440)
 
 
 def make_score_distribution_chart(evals_df: pd.DataFrame) -> go.Figure:
-    """Plot overall score distribution colored by role family."""
+    """Plot overall score distribution colored by target role."""
     fig = px.histogram(
         evals_df,
         x="overall_score",
         color="role_family",
         nbins=15,
-        title="Evaluation Score Distribution by Target Role",
-        labels={"overall_score": "Overall Fit Score", "role_family": "Target Role"},
+        title="Candidate Score Distribution by Role",
+        labels={"overall_score": "Match Score", "role_family": "Target Role"},
         barmode="overlay",
-        opacity=0.75,
+        opacity=0.8,
+        color_discrete_sequence=["#2563eb", "#10b981", "#f59e0b", "#6366f1"],
     )
-    fig.add_vline(x=75, line_dash="dash", line_color="#111827", annotation_text="Shortlist (75)")
-    fig.update_layout(height=360, margin=dict(l=15, r=15, t=45, b=20))
-    return fig
+    fig.add_vline(x=75, line_dash="dash", line_color="#0f172a", annotation_text="Shortlist (75)")
+    return _apply_saas_layout(fig, height=440)
 
 
 def make_confusion_matrix_chart(cm: list[list[int]], labels: list[str]) -> go.Figure:
@@ -157,8 +134,7 @@ def make_confusion_matrix_chart(cm: list[list[int]], labels: list[str]) -> go.Fi
         y=labels,
         text_auto=True,
         color_continuous_scale="Blues",
-        labels=dict(x="Predicted Role", y="True Role", color="Count"),
-        title="Role Classifier 5-Fold Cross-Validation Confusion Matrix",
+        labels=dict(x="Predicted Role", y="Actual Role", color="Count"),
+        title="Role Classifier Validation Matrix (5-Fold CV)",
     )
-    fig.update_layout(height=390, margin=dict(l=20, r=20, t=50, b=20))
-    return fig
+    return _apply_saas_layout(fig, height=390)

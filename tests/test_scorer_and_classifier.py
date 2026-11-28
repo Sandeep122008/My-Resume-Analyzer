@@ -56,6 +56,8 @@ def test_composite_scorer_ranks_strong_match_higher() -> None:
     assert strong_res.overall_score > weak_res.overall_score + 30
     assert strong_res.shortlist_flag == 1
     assert weak_res.shortlist_flag == 0
+    assert strong_res.content_diagnostics is not None
+    assert strong_res.sections_score > weak_res.sections_score
 
     coach = generate_offline_coaching(strong_res)
     assert len(coach.bullet_rewrites) >= 1
