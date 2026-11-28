@@ -1,0 +1,18 @@
+Senior Data Analyst — Growth & Product Analytics
+Target Company: DataScale Commerce
+Experience Required: 3+ years of experience
+
+Role Overview:
+We are seeking a Data Analyst to turn product and revenue telemetry into actionable KPI dashboards, cohort analyses, and experimentation readouts.
+
+Required Qualifications:
+- 3+ years of experience in Data Analysis or Product Analytics
+- Expert proficiency in SQL (PostgreSQL or BigQuery), including Window Functions and CTEs
+- Strong Python skills (Pandas, NumPy) for exploratory data analysis and automation
+- Hands-on experience with Power BI or Tableau for KPI reporting and Data Visualization
+- Solid foundation in Statistics, A/B Testing, Hypothesis Testing, and Cohort Analysis
+
+Preferred / Nice to Have:
+- Experience with dbt or Airflow ETL pipelines
+- Familiarity with Streamlit or Plotly for rapid analytical apps
+- Exposure to Regression Analysis or customer churn modeling

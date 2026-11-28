@@ -1,0 +1,18 @@
+AI / Machine Learning Engineer — NLP & GenAI Systems
+Target Company: VertexPulse Labs
+Experience Required: 2+ years of experience
+
+Role Overview:
+Build production NLP, semantic search, and Generative AI services integrating deterministic ML pipelines with modern LLMs and structured outputs.
+
+Required Qualifications:
+- 2+ years of experience as an ML Engineer or Applied AI Engineer
+- Strong Python programming with PyTorch or TensorFlow and Scikit-Learn
+- Hands-on experience in NLP, Transformers, Sentence Transformers, LLMs, and RAG architectures
+- Experience shipping REST APIs with FastAPI, Docker, and Git CI/CD
+- Familiarity with SQL databases (PostgreSQL or SQLite) for telemetry and evaluation storage
+
+Preferred / Nice to Have:
+- Experience with Gemini API, Prompt Engineering, or spaCy
+- Exposure to MLflow model registry and AWS/GCP cloud deployment
+- Pytest automated testing experience

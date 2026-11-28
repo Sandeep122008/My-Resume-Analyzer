@@ -1,0 +1,18 @@
+Applied Data Scientist — Predictive Modeling & Experimentation
+Target Company: FinCore AI
+Experience Required: 3+ years of experience
+
+Role Overview:
+Join our Data Science team to build predictive ML models, design randomized A/B experiments, and deliver explainable insights across customer lifecycle data.
+
+Required Qualifications:
+- 3+ years of experience as a Data Scientist
+- Strong Python (Pandas, NumPy, SciPy) and SQL skills for feature extraction
+- Proven expertise with Scikit-Learn, XGBoost or LightGBM, Regression Analysis, and Model Evaluation (ROC-AUC, F1, cross-validation)
+- Deep understanding of Statistics, Hypothesis Testing, A/B Testing, and Feature Engineering
+- Ability to communicate insights with SHAP explainability and Data Visualization
+
+Preferred / Nice to Have:
+- Time Series Forecasting or Clustering experience
+- Experience deploying models via FastAPI or Docker
+- Familiarity with Snowflake or BigQuery

@@ -1,0 +1,17 @@
+Python Backend & Data Platform Engineer
+Target Company: CloudHarbor Systems
+Experience Required: 2+ years of experience
+
+Role Overview:
+Develop reliable Python microservices, SQL data models, and ETL pipelines powering analytics and ML applications.
+
+Required Qualifications:
+- 2+ years of Python software engineering with Object-Oriented Programming and Pytest
+- Strong experience building REST APIs with FastAPI or Flask
+- Solid SQL and Data Modeling skills (PostgreSQL, SQLAlchemy, SQLite)
+- Experience with Docker, Git, and CI/CD automation
+- Familiarity with ETL / ELT data pipelines and Pandas
+
+Preferred / Nice to Have:
+- Experience with Apache Airflow, dbt, or PySpark
+- Exposure to Streamlit or AWS

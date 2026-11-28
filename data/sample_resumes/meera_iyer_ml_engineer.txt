@@ -1,0 +1,25 @@
+Meera Iyer
+meera.iyer.ml@example.com
+
+PROFESSIONAL SUMMARY
+AI & Machine Learning Engineer with 3 years of experience deploying NLP pipelines, semantic search systems, RAG architectures, and production FastAPI inference microservices using Python, PyTorch, HuggingFace Transformers, and Docker.
+
+TECHNICAL SKILLS
+Python, PyTorch, TensorFlow, Transformers, Sentence Transformers, LLMs, Gemini API, RAG, Prompt Engineering, spaCy, NLP, Scikit-Learn, FastAPI, Docker, REST APIs, SQL, PostgreSQL, MLflow, CI/CD, Git, AWS
+
+WORK EXPERIENCE
+Machine Learning Engineer | NeuralStack Labs | 2023 - Present
+- Architected a production RAG and semantic document search service using Sentence Transformers and Gemini API structured output, improving answer precision by 31%.
+- Deployed PyTorch NLP text classifiers behind async FastAPI microservices containerized with Docker on AWS, serving 250+ requests/sec at 42ms p95 latency.
+- Implemented automated MLflow experiment tracking and GitHub Actions CI/CD pipelines, cutting model release cycles from 5 days to 4 hours.
+
+Junior ML Engineer | VisionText Systems | 2021 - 2023
+- Fine-tuned BERT and spaCy NER models for financial entity extraction, boosting F1 score from 0.78 to 0.91 across 150k documents.
+- Built automated data preprocessing pipelines in Python and SQLite for continuous model evaluation.
+
+PROJECTS
+Open-Source Resume Semantic Matcher
+- Combined TF-IDF baselines with dense embeddings and FastAPI endpoints with pytest integration tests.
+
+EDUCATION
+M.Tech in Artificial Intelligence | 2019 - 2021

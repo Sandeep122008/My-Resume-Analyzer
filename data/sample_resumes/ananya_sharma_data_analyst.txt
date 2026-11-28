@@ -1,0 +1,25 @@
+Ananya Sharma
+ananya.sharma.analytics@example.com
+
+PROFESSIONAL SUMMARY
+Data Analyst with 3.5 years of experience transforming raw transactional datasets into executive KPI dashboards, cohort retention analyses, and A/B test insights using SQL, Python, and Power BI.
+
+TECHNICAL SKILLS
+SQL, PostgreSQL, BigQuery, Window Functions, CTEs, Python, Pandas, NumPy, Power BI, Tableau, Excel, A/B Testing, Hypothesis Testing, Data Visualization, KPI Reporting, Cohort Analysis, ETL
+
+WORK EXPERIENCE
+Data Analyst | FinPulse Commerce | 2023 - Present
+- Built automated PostgreSQL queries using CTEs and Window Functions to track daily cohort retention across 1.2M active users, cutting weekly reporting time by 65%.
+- Designed Power BI executive dashboards (DAX) monitoring funnel conversion and churn KPIs, enabling product teams to improve checkout conversion by 14%.
+- Executed 12+ A/B testing experiments with statistical hypothesis testing in Python (SciPy), generating $420k in incremental annualized revenue.
+
+Junior Business Analyst | RetailMetrics Solutions | 2021 - 2023
+- Analyzed SKU-level sales trends in SQL and Excel pivot tables across 180 stores, reducing stockout rates by 18%.
+- Automated monthly ETL reporting scripts in Python and Pandas, saving 12 hours per week of manual spreadsheet work.
+
+PROJECTS
+Customer Churn & Cohort Intelligence Dashboard
+- Modeled 500k customer records in SQLite and visualized 90-day retention cohorts in Plotly and Streamlit.
+
+EDUCATION
+B.Tech in Computer Science and Engineering | 2017 - 2021

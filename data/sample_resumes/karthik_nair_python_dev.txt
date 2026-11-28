@@ -1,0 +1,20 @@
+Karthik Nair
+karthik.nair.py@example.com
+
+PROFESSIONAL SUMMARY
+Python Backend Developer with 2.5 years of experience designing REST APIs, relational SQLite/PostgreSQL schemas, and automated pytest test suites with FastAPI, SQLAlchemy, and Docker.
+
+TECHNICAL SKILLS
+Python, FastAPI, Flask, SQL, PostgreSQL, SQLite, SQLAlchemy, REST APIs, Pytest, Object-Oriented Programming, Docker, Git, CI/CD, Pandas
+
+WORK EXPERIENCE
+Python Developer | VelocityApps | 2023 - Present
+- Designed and shipped 18+ FastAPI REST endpoints backed by PostgreSQL and SQLAlchemy ORM, handling 1.5M daily API calls with 99.95% uptime.
+- Wrote comprehensive pytest unit and integration test suites achieving 92% code coverage and automated CI/CD checks via GitHub Actions.
+- Refactored legacy synchronous ETL scripts into modular OOP Python services, cutting batch processing latency by 45%.
+
+Software Engineer Intern | CoreData Tech | 2022 - 2023
+- Built internal CLI utilities and Flask dashboards for monitoring PostgreSQL query performance.
+
+EDUCATION
+B.E. in Information Technology | 2018 - 2022

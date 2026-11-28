@@ -1,0 +1,26 @@
+Rohan Patel
+rohan.patel.ds@example.com
+
+PROFESSIONAL SUMMARY
+Data Scientist with 4 years of experience building predictive churn, demand forecasting, and NLP classification models in Python, Scikit-Learn, XGBoost, and SQL. Passionate about feature engineering, statistical experimentation, and model explainability.
+
+TECHNICAL SKILLS
+Python, SQL, PostgreSQL, Pandas, NumPy, SciPy, Scikit-Learn, XGBoost, LightGBM, Statistics, Hypothesis Testing, A/B Testing, Regression Analysis, Time Series Forecasting, Feature Engineering, SHAP, NLP, Plotly, Git
+
+WORK EXPERIENCE
+Data Scientist | CloudCart AI | 2022 - Present
+- Engineered 45+ behavioral features from PostgreSQL event logs and trained an XGBoost churn propensity model achieving 0.89 ROC-AUC and reducing quarterly churn by 11%.
+- Used SHAP explainability to identify top churn drivers and partnered with lifecycle marketing to lift retention campaign ROI by 24%.
+- Built Prophet and SARIMA time-series forecasting pipelines in Python, reducing inventory forecast error (MAPE) by 19% across 8 regions.
+
+Associate Data Scientist | InsightBridge | 2020 - 2022
+- Conducted Bayesian A/B testing and statistical power analysis for pricing experiments covering 300k monthly sessions.
+- Built customer segmentation using K-Means clustering and PCA dimensionality reduction, improving targeted email CTR by 21%.
+
+PROJECTS
+Credit Risk Modeling & Calibration Benchmark
+- Compared Logistic Regression, Random Forest, and LightGBM with 5-fold cross-validation and hyperparameter tuning via Optuna.
+
+EDUCATION
+M.S. in Data Science | 2018 - 2020
+B.S. in Statistics | 2015 - 2018
