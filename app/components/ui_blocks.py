@@ -12,7 +12,7 @@ from src.nlp.extractor import ContentDiagnostics, audit_bullets, compute_content
 
 
 def _clean_html(raw: str) -> str:
-    """Strip leading whitespace per line so Streamlit Markdown never treats HTML as code blocks."""
+    """Strip leading whitespace per line so Streamlit Markdown never renders HTML as code blocks."""
     return "\n".join(line.strip() for line in raw.splitlines() if line.strip())
 
 
@@ -28,7 +28,6 @@ def inject_saas_css() -> None:
                 font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
             }
 
-            /* Clean canvas & hide default Streamlit chrome */
             .stApp {
                 background-color: #f8fafc;
                 color: #0f172a;
@@ -39,34 +38,34 @@ def inject_saas_css() -> None:
             }
             header[data-testid="stHeader"] {
                 background: transparent !important;
-                height: 0.5rem !important;
+                height: 0.4rem !important;
             }
             .block-container {
-                max-width: 1220px !important;
-                padding-top: 1.1rem !important;
+                max-width: 1180px !important;
+                padding-top: 1rem !important;
                 padding-bottom: 3rem !important;
                 padding-left: 1.5rem !important;
                 padding-right: 1.5rem !important;
             }
 
-            /* Top SaaS Navigation Bar */
+            /* Minimal Clean Top Header */
             .saas-navbar {
                 background: #ffffff;
                 border: 1px solid #e2e8f0;
                 border-radius: 16px;
-                padding: 12px 22px;
+                padding: 13px 22px;
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
                 box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
-                margin-bottom: 18px;
+                margin-bottom: 20px;
             }
             .saas-brand {
                 display: flex;
                 align-items: center;
                 gap: 10px;
                 font-weight: 800;
-                font-size: 1.2rem;
+                font-size: 1.18rem;
                 color: #0f172a;
                 letter-spacing: -0.02em;
             }
@@ -82,54 +81,25 @@ def inject_saas_css() -> None:
                 font-size: 0.95rem;
                 font-weight: 800;
             }
-            .saas-badge {
+            .saas-nav-meta {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                font-size: 0.85rem;
+                color: #475569;
+                font-weight: 500;
+            }
+            .saas-status-pill {
                 background: #eff6ff;
                 color: #1d4ed8;
                 border: 1px solid #bfdbfe;
                 border-radius: 999px;
-                padding: 5px 12px;
+                padding: 4px 12px;
                 font-size: 0.78rem;
                 font-weight: 600;
             }
 
-            /* Nav Radio styled as crisp SaaS tabs */
-            div[data-testid="stRadio"] > div[role="radiogroup"] {
-                gap: 8px;
-                background: #ffffff;
-                padding: 6px;
-                border-radius: 14px;
-                border: 1px solid #e2e8f0;
-                display: inline-flex;
-                margin-bottom: 14px;
-            }
-            div[data-testid="stRadio"] > div[role="radiogroup"] label {
-                background: transparent;
-                border-radius: 10px;
-                padding: 6px 14px;
-                font-weight: 600;
-                font-size: 0.9rem;
-                color: #475569;
-                margin: 0 !important;
-                transition: all 0.15s ease;
-            }
-            div[data-testid="stRadio"] > div[role="radiogroup"] label[data-checked="true"],
-            div[data-testid="stRadio"] > div[role="radiogroup"] label:has(input:checked) {
-                background: #eff6ff !important;
-                color: #2563eb !important;
-            }
-            div[data-testid="stRadio"] > div[role="radiogroup"] label > div:first-child {
-                display: none !important;
-            }
-
-            /* Generic SaaS Cards */
-            .saas-card {
-                background: #ffffff;
-                border: 1px solid #e2e8f0;
-                border-radius: 18px;
-                padding: 22px 24px;
-                box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
-                margin-bottom: 18px;
-            }
+            /* Cards */
             .saas-card-header {
                 display: flex;
                 align-items: center;
@@ -137,7 +107,7 @@ def inject_saas_css() -> None:
                 margin-bottom: 12px;
             }
             .saas-card-title {
-                font-size: 1.08rem;
+                font-size: 1.06rem;
                 font-weight: 700;
                 color: #0f172a;
                 display: flex;
@@ -160,7 +130,7 @@ def inject_saas_css() -> None:
                 border-radius: 999px;
                 background: #e2e8f0;
                 overflow: hidden;
-                margin-bottom: 18px;
+                margin-bottom: 16px;
             }
             .saas-progress-fill {
                 height: 100%;
@@ -203,7 +173,7 @@ def inject_saas_css() -> None:
                 display: flex;
                 justify-content: space-between;
                 align-items: center;
-                font-size: 0.78rem;
+                font-size: 0.76rem;
                 font-weight: 700;
                 letter-spacing: 0.05em;
                 color: #64748b;
@@ -223,7 +193,7 @@ def inject_saas_css() -> None:
                 justify-content: space-between;
                 align-items: center;
                 padding: 6px 0;
-                font-size: 0.88rem;
+                font-size: 0.87rem;
                 color: #1e293b;
                 font-weight: 500;
             }
@@ -255,7 +225,7 @@ def inject_saas_css() -> None:
                 font-weight: 600;
             }
 
-            /* Diagnostic Feed Items */
+            /* Diagnostic Feed & Suggestion Cards */
             .feed-item {
                 padding: 14px 0;
                 border-bottom: 1px solid #f1f5f9;
@@ -265,20 +235,53 @@ def inject_saas_css() -> None:
                 padding-bottom: 2px;
             }
             .feed-title {
-                font-size: 0.96rem;
+                font-size: 0.95rem;
                 font-weight: 700;
                 color: #0f172a;
                 margin-bottom: 4px;
             }
             .feed-desc {
-                font-size: 0.9rem;
+                font-size: 0.89rem;
                 color: #475569;
                 line-height: 1.5;
             }
             .feed-tip {
-                font-size: 0.82rem;
+                font-size: 0.81rem;
                 color: #64748b;
                 margin-top: 4px;
+            }
+            .suggestion-row {
+                display: flex;
+                align-items: flex-start;
+                justify-content: space-between;
+                gap: 12px;
+                background: #f8fafc;
+                border: 1px solid #e2e8f0;
+                border-radius: 12px;
+                padding: 12px 14px;
+                margin-bottom: 10px;
+            }
+            .suggestion-text {
+                font-size: 0.89rem;
+                color: #1e293b;
+                line-height: 1.45;
+            }
+            .impact-tag {
+                white-space: nowrap;
+                font-size: 0.72rem;
+                font-weight: 700;
+                border-radius: 999px;
+                padding: 3px 9px;
+            }
+            .impact-high {
+                background: #eff6ff;
+                color: #1d4ed8;
+                border: 1px solid #bfdbfe;
+            }
+            .impact-quick {
+                background: #ecfdf5;
+                color: #047857;
+                border: 1px solid #a7f3d0;
             }
 
             /* Skill Pills */
@@ -286,8 +289,8 @@ def inject_saas_css() -> None:
                 display: flex;
                 flex-wrap: wrap;
                 gap: 7px;
-                margin-top: 8px;
-                margin-bottom: 14px;
+                margin-top: 6px;
+                margin-bottom: 12px;
             }
             .skill-chip {
                 display: inline-block;
@@ -317,28 +320,18 @@ def inject_saas_css() -> None:
                 border: 1px solid #bfdbfe;
             }
 
-            /* Buttons & Inputs */
-            .stButton > button[kind="primary"] {
-                background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%) !important;
-                border: none !important;
-                border-radius: 12px !important;
-                font-weight: 600 !important;
-                padding: 0.6rem 1.3rem !important;
-                box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25) !important;
+            /* Section Grid */
+            .section-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+                gap: 10px;
+                margin-top: 6px;
             }
-            .stButton > button[kind="secondary"] {
-                border-radius: 10px !important;
-                border: 1px solid #e2e8f0 !important;
-                background: #ffffff !important;
-                font-weight: 600 !important;
-                color: #334155 !important;
-            }
-            div[data-testid="stMetric"] {
-                background: #ffffff;
+            .section-box {
                 border: 1px solid #e2e8f0;
-                border-radius: 14px;
-                padding: 14px 18px;
-                box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+                border-radius: 12px;
+                padding: 12px 14px;
+                background: #f8fafc;
             }
 
             /* Rewrite Box */
@@ -351,7 +344,7 @@ def inject_saas_css() -> None:
             }
             .rewrite-before {
                 color: #64748b;
-                font-size: 0.87rem;
+                font-size: 0.86rem;
                 margin-bottom: 6px;
             }
             .rewrite-after {
@@ -365,38 +358,28 @@ def inject_saas_css() -> None:
                 font-size: 0.8rem;
                 font-weight: 500;
             }
+
+            /* Buttons */
+            .stButton > button[kind="primary"] {
+                background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%) !important;
+                border: none !important;
+                border-radius: 12px !important;
+                font-weight: 600 !important;
+                padding: 0.62rem 1.35rem !important;
+                box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25) !important;
+            }
+            .stButton > button[kind="secondary"] {
+                border-radius: 10px !important;
+                border: 1px solid #e2e8f0 !important;
+                background: #ffffff !important;
+                font-weight: 600 !important;
+                color: #334155 !important;
+            }
             </style>
             """
         ),
         unsafe_allow_html=True,
     )
-
-
-def render_top_navbar(has_ai_key: bool) -> None:
-    """Render clean SaaS top brand bar."""
-    badge_text = "AI Coach Active" if has_ai_key else "Instant ATS Engine • Free"
-    st.markdown(
-        _clean_html(
-            f"""
-            <div class="saas-navbar">
-                <div class="saas-brand">
-                    <span class="saas-logo-dot">R</span>
-                    <span>ResumeIQ</span>
-                </div>
-                <span class="saas-badge">{html.escape(badge_text)}</span>
-            </div>
-            """
-        ),
-        unsafe_allow_html=True,
-    )
-
-
-def _pill(issues: int, label_zero: str = "No issues", warn_only: bool = False) -> str:
-    if issues <= 0:
-        return f'<span class="pill-ok">{html.escape(label_zero)}</span>'
-    noun = "issue" if issues == 1 else "issues"
-    cls = "pill-warn" if (warn_only or issues <= 2) else "pill-bad"
-    return f'<span class="{cls}">{issues} {noun}</span>'
 
 
 def ensure_analysis_diagnostics(
@@ -429,10 +412,52 @@ def ensure_analysis_diagnostics(
     return diag, float(content_score), float(sections_score)
 
 
+def render_top_navbar(
+    candidate_name: str | None = None,
+    predicted_role: str | None = None,
+    has_ai_key: bool = False,
+) -> None:
+    """Render dynamic, minimal SaaS top bar reflecting current session context."""
+    if candidate_name and predicted_role:
+        right_html = (
+            f'<div class="saas-nav-meta">'
+            f'<span>Analyzing: <strong style="color:#0f172a;">{html.escape(candidate_name)}</strong></span>'
+            f'<span class="saas-status-pill">{html.escape(predicted_role)}</span>'
+            f"</div>"
+        )
+    else:
+        pill = "AI Coach Ready" if has_ai_key else "ATS & Job Match"
+        right_html = f'<span class="saas-status-pill">{html.escape(pill)}</span>'
+
+    st.markdown(
+        _clean_html(
+            f"""
+            <div class="saas-navbar">
+                <div class="saas-brand">
+                    <span class="saas-logo-dot">R</span>
+                    <span>ResumeIQ</span>
+                </div>
+                {right_html}
+            </div>
+            """
+        ),
+        unsafe_allow_html=True,
+    )
+
+
+def _pill(issues: int, label_zero: str = "No issues", warn_only: bool = False) -> str:
+    if issues <= 0:
+        return f'<span class="pill-ok">{html.escape(label_zero)}</span>'
+    noun = "issue" if issues == 1 else "issues"
+    cls = "pill-warn" if (warn_only or issues <= 2) else "pill-bad"
+    return f'<span class="{cls}">{issues} {noun}</span>'
+
+
 def render_left_score_card(analysis: AnalysisResult) -> None:
-    """Render Jobalytics-style left score card with SVG arc gauge and diagnostic checklist."""
+    """Render sticky left score card with SVG arc gauge and live diagnostic pills."""
     score = int(round(analysis.overall_score))
     diag, content_score, sections_score = ensure_analysis_diagnostics(analysis)
+
     if score >= 80:
         accent = "#10b981"
         hero_bg = "linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%)"
@@ -446,12 +471,12 @@ def render_left_score_card(analysis: AnalysisResult) -> None:
         hero_bg = "linear-gradient(180deg, #fef2f2 0%, #ffffff 100%)"
         verdict = "NEEDS WORK"
 
-    readability_issues = diag.readability_issues if diag else 0
+    readability_issues = diag.readability_issues
     exp_issues = 0 if analysis.experience_score >= 80 else 1
-    quant_issues = diag.unquantified_bullets if diag else 0
-    rep_issues = diag.repetition_issues if diag else 0
-    len_issues = 1 if (diag and diag.length_issue) else 0
-    bullet_issues = diag.bullet_consistency_issues if diag else 0
+    quant_issues = diag.unquantified_bullets
+    rep_issues = diag.repetition_issues
+    len_issues = 1 if diag.length_issue else 0
+    bullet_issues = diag.bullet_consistency_issues
     missing_req_issues = len(analysis.missing_required_skills)
 
     total_issues = (
@@ -464,7 +489,6 @@ def render_left_score_card(analysis: AnalysisResult) -> None:
         + (1 if missing_req_issues > 0 else 0)
     )
 
-    # SVG semi-circle arc math (radius = 74, circumference of half circle = pi * 74 = 232.48)
     arc_len = math.pi * 74.0
     filled_len = max(0.0, min(1.0, analysis.overall_score / 100.0)) * arc_len
     angle_rad = math.pi * (1.0 - max(0.0, min(1.0, analysis.overall_score / 100.0)))
@@ -542,7 +566,7 @@ def render_left_score_card(analysis: AnalysisResult) -> None:
 
 
 def render_skill_pills(label: str, skills: list[str], variant: str = "match") -> None:
-    """Render clean colored skill chips."""
+    """Render colored skill chips."""
     cls_map = {
         "match": "chip-match",
         "req": "chip-req",
@@ -558,7 +582,7 @@ def render_skill_pills(label: str, skills: list[str], variant: str = "match") ->
         _clean_html(
             f"""
             <div style="margin-top:8px;">
-                <div style="font-size:0.82rem;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.04em;">{html.escape(label)}</div>
+                <div style="font-size:0.78rem;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.04em;">{html.escape(label)}</div>
                 <div class="skill-wrap">{chips}</div>
             </div>
             """
@@ -576,6 +600,19 @@ def render_diagnostic_feed_item(icon: str, title: str, description: str, tip: st
             <div class="feed-title">{icon} &nbsp;{html.escape(title)}</div>
             <div class="feed-desc">{html.escape(description)}</div>
             {tip_html}
+        </div>
+        """
+    )
+
+
+def render_suggestion_row(text: str, tag: str = "High Impact", quick: bool = False) -> str:
+    """Return HTML for a prioritized improvement suggestion card."""
+    tag_cls = "impact-quick" if quick else "impact-high"
+    return _clean_html(
+        f"""
+        <div class="suggestion-row">
+            <div class="suggestion-text">{html.escape(text)}</div>
+            <span class="impact-tag {tag_cls}">{html.escape(tag)}</span>
         </div>
         """
     )
