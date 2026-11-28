@@ -359,6 +359,33 @@ def inject_saas_css() -> None:
                 font-weight: 500;
             }
 
+            /* Clean SaaS Tabs inside Results Panel */
+            div[data-baseweb="tab-list"] {
+                gap: 6px;
+                background: #ffffff;
+                border: 1px solid #e2e8f0;
+                border-radius: 14px;
+                padding: 6px;
+                margin-bottom: 14px;
+                box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+            }
+            button[data-baseweb="tab"] {
+                border-radius: 10px !important;
+                padding: 8px 14px !important;
+                font-size: 0.88rem !important;
+                font-weight: 600 !important;
+                color: #475569 !important;
+                border: none !important;
+                background: transparent !important;
+            }
+            button[data-baseweb="tab"][aria-selected="true"] {
+                background: #eff6ff !important;
+                color: #2563eb !important;
+            }
+            div[data-baseweb="tab-highlight"], div[data-baseweb="tab-border"] {
+                display: none !important;
+            }
+
             /* Buttons */
             .stButton > button[kind="primary"] {
                 background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%) !important;

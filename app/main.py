@@ -206,65 +206,70 @@ def _render_results_view(repo: DatabaseRepository, has_key: bool) -> None:
         )
 
     with right_col:
-        # 1. JOB MATCH CARD
-        with st.container(border=True):
-            st.markdown(
-                _clean_html(
-                    f"""
-                    <div class="saas-card-header">
-                        <div class="saas-card-title">
-                            <span class="saas-icon-circle" style="background:#eff6ff;color:#2563eb;">🎯</span>
-                            <span>Job Match</span>
+        tab_match, tab_content, tab_suggestions, tab_sections, tab_prep = st.tabs(
+            ["🎯 Job Match", "📄 Content", "✨ Suggestions", "📑 Sections", "💬 Interview Prep"]
+        )
+
+        # 1. JOB MATCH TAB
+        with tab_match:
+            with st.container(border=True):
+                st.markdown(
+                    _clean_html(
+                        f"""
+                        <div class="saas-card-header">
+                            <div class="saas-card-title">
+                                <span class="saas-icon-circle" style="background:#eff6ff;color:#2563eb;">🎯</span>
+                                <span>Job Match</span>
+                            </div>
+                            <span style="font-weight:700;color:#2563eb;font-size:0.95rem;">{analysis.skill_coverage:.0f}%</span>
                         </div>
-                        <span style="font-weight:700;color:#2563eb;font-size:0.95rem;">{analysis.skill_coverage:.0f}%</span>
-                    </div>
-                    <div class="saas-progress-track">
-                        <div class="saas-progress-fill" style="width:{min(100, int(analysis.skill_coverage))}%;background:#2563eb;"></div>
-                    </div>
-                    <div style="font-size:0.9rem;color:#475569;margin-bottom:10px;">
-                        Targeting <strong>{html.escape(job_title)}</strong> — {html.escape(coach.executive_summary)}
-                    </div>
-                    """
-                ),
-                unsafe_allow_html=True,
-            )
-
-            render_skill_pills(f"Matched Skills ({len(analysis.matched_skills)})", analysis.matched_skills, "match")
-            if analysis.missing_required_skills:
-                render_skill_pills(
-                    f"Missing Required Skills ({len(analysis.missing_required_skills)})",
-                    analysis.missing_required_skills,
-                    "req",
-                )
-            if analysis.missing_preferred_skills:
-                render_skill_pills(
-                    f"Missing Preferred Skills ({len(analysis.missing_preferred_skills)})",
-                    analysis.missing_preferred_skills,
-                    "pref",
+                        <div class="saas-progress-track">
+                            <div class="saas-progress-fill" style="width:{min(100, int(analysis.skill_coverage))}%;background:#2563eb;"></div>
+                        </div>
+                        <div style="font-size:0.9rem;color:#475569;margin-bottom:10px;">
+                            Targeting <strong>{html.escape(job_title)}</strong> — {html.escape(coach.executive_summary)}
+                        </div>
+                        """
+                    ),
+                    unsafe_allow_html=True,
                 )
 
-            with st.expander("Update job description & re-check match"):
-                new_title = st.text_input("Job Title", value=job_title, key="rematch_title")
-                new_jd = st.text_area(
-                    "Paste the job description here",
-                    value=st.session_state.get("active_jd_text", ""),
-                    height=150,
-                    key="rematch_jd",
-                )
-                if st.button("See Job Match", type="primary", key="rematch_btn"):
-                    if new_jd.strip():
-                        with st.spinner("Updating job match..."):
-                            _run_analysis(
-                                repo,
-                                st.session_state["active_resume_text"],
-                                new_jd,
-                                new_title or "Target Role",
-                                analysis.parsed_resume.source_filename,
-                                has_key,
-                            )
-                        st.rerun()
+                render_skill_pills(f"Matched Skills ({len(analysis.matched_skills)})", analysis.matched_skills, "match")
+                if analysis.missing_required_skills:
+                    render_skill_pills(
+                        f"Missing Required Skills ({len(analysis.missing_required_skills)})",
+                        analysis.missing_required_skills,
+                        "req",
+                    )
+                if analysis.missing_preferred_skills:
+                    render_skill_pills(
+                        f"Missing Preferred Skills ({len(analysis.missing_preferred_skills)})",
+                        analysis.missing_preferred_skills,
+                        "pref",
+                    )
 
-        # 2. CONTENT DIAGNOSTICS CARD
+                with st.expander("Update job description & re-check match"):
+                    new_title = st.text_input("Job Title", value=job_title, key="rematch_title")
+                    new_jd = st.text_area(
+                        "Paste the job description here",
+                        value=st.session_state.get("active_jd_text", ""),
+                        height=150,
+                        key="rematch_jd",
+                    )
+                    if st.button("See Job Match", type="primary", key="rematch_btn"):
+                        if new_jd.strip():
+                            with st.spinner("Updating job match..."):
+                                _run_analysis(
+                                    repo,
+                                    st.session_state["active_resume_text"],
+                                    new_jd,
+                                    new_title or "Target Role",
+                                    analysis.parsed_resume.source_filename,
+                                    has_key,
+                                )
+                            st.rerun()
+
+        # 2. CONTENT DIAGNOSTICS TAB
         bar_color = "#10b981" if content_score >= 75 else ("#f59e0b" if content_score >= 55 else "#ef4444")
 
         readability_row = render_diagnostic_feed_item(
@@ -319,91 +324,92 @@ def _render_results_view(repo: DatabaseRepository, has_key: bool) -> None:
             ),
         )
 
-        with st.container(border=True):
-            st.markdown(
-                _clean_html(
-                    f"""
-                    <div class="saas-card-header">
-                        <div class="saas-card-title">
-                            <span class="saas-icon-circle" style="background:#fef3c7;color:#d97706;">📄</span>
-                            <span>Content</span>
-                        </div>
-                        <span style="font-weight:700;color:{bar_color};font-size:0.95rem;">{content_score:.0f}%</span>
-                    </div>
-                    <div class="saas-progress-track">
-                        <div class="saas-progress-fill" style="width:{min(100, int(content_score))}%;background:{bar_color};"></div>
-                    </div>
-                    {readability_row}
-                    {exp_row}
-                    {quant_row}
-                    {rep_row}
-                    {len_row}
-                    {cons_row}
-                    """
-                ),
-                unsafe_allow_html=True,
-            )
-
-        # 3. ACTIONABLE SUGGESTIONS & BULLET REWRITES CARD
-        with st.container(border=True):
-            st.markdown(
-                _clean_html(
-                    """
-                    <div class="saas-card-header">
-                        <div class="saas-card-title">
-                            <span class="saas-icon-circle" style="background:#eff6ff;color:#2563eb;">✨</span>
-                            <span>Suggestions &amp; Bullet Rewrites</span>
-                        </div>
-                    </div>
-                    """
-                ),
-                unsafe_allow_html=True,
-            )
-
-            suggestion_items: list[str] = []
-            for idx, rec in enumerate(analysis.recommendations):
-                suggestion_items.append(
-                    render_suggestion_row(rec, tag="High Impact" if idx == 0 else "Quick Win", quick=(idx > 0))
-                )
-            for gap in coach.critical_gaps[:2]:
-                if gap not in analysis.recommendations:
-                    suggestion_items.append(render_suggestion_row(gap, tag="Recommended", quick=False))
-
-            st.markdown("".join(suggestion_items), unsafe_allow_html=True)
-
-            st.markdown("**Suggested Bullet Improvements**")
-            for idx, rw in enumerate(coach.bullet_rewrites, start=1):
+        with tab_content:
+            with st.container(border=True):
                 st.markdown(
                     _clean_html(
                         f"""
-                        <div class="rewrite-card">
-                            <div class="rewrite-before"><strong>Original #{idx}:</strong> {html.escape(rw.original)}</div>
-                            <div class="rewrite-after"><strong>Improved:</strong> {html.escape(rw.improved)}</div>
-                            <div class="rewrite-why">{html.escape(rw.rationale)}</div>
+                        <div class="saas-card-header">
+                            <div class="saas-card-title">
+                                <span class="saas-icon-circle" style="background:#fef3c7;color:#d97706;">📄</span>
+                                <span>Content</span>
+                            </div>
+                            <span style="font-weight:700;color:{bar_color};font-size:0.95rem;">{content_score:.0f}%</span>
+                        </div>
+                        <div class="saas-progress-track">
+                            <div class="saas-progress-fill" style="width:{min(100, int(content_score))}%;background:{bar_color};"></div>
+                        </div>
+                        {readability_row}
+                        {exp_row}
+                        {quant_row}
+                        {rep_row}
+                        {len_row}
+                        {cons_row}
+                        """
+                    ),
+                    unsafe_allow_html=True,
+                )
+                with st.expander("Inspect all resume bullets"):
+                    if analysis.bullet_audits:
+                        audit_df = pd.DataFrame(
+                            [
+                                {
+                                    "Quantified": "Yes" if b.has_quantified_impact else "Missing",
+                                    "Action Verb": "Yes" if b.has_action_verb else "Weak",
+                                    "Metrics Found": ", ".join(b.matched_metrics) or "—",
+                                    "Bullet": b.text,
+                                }
+                                for b in analysis.bullet_audits
+                            ]
+                        )
+                        st.dataframe(audit_df, use_container_width=True, hide_index=True)
+                    else:
+                        st.info("No bulleted lines were found. Use '-' or '•' bullets in Experience and Projects.")
+
+        # 3. ACTIONABLE SUGGESTIONS & BULLET REWRITES TAB
+        with tab_suggestions:
+            with st.container(border=True):
+                st.markdown(
+                    _clean_html(
+                        """
+                        <div class="saas-card-header">
+                            <div class="saas-card-title">
+                                <span class="saas-icon-circle" style="background:#eff6ff;color:#2563eb;">✨</span>
+                                <span>Suggestions &amp; Bullet Rewrites</span>
+                            </div>
                         </div>
                         """
                     ),
                     unsafe_allow_html=True,
                 )
 
-            with st.expander("Inspect all resume bullets"):
-                if analysis.bullet_audits:
-                    audit_df = pd.DataFrame(
-                        [
-                            {
-                                "Quantified": "Yes" if b.has_quantified_impact else "Missing",
-                                "Action Verb": "Yes" if b.has_action_verb else "Weak",
-                                "Metrics Found": ", ".join(b.matched_metrics) or "—",
-                                "Bullet": b.text,
-                            }
-                            for b in analysis.bullet_audits
-                        ]
+                suggestion_items: list[str] = []
+                for idx, rec in enumerate(analysis.recommendations):
+                    suggestion_items.append(
+                        render_suggestion_row(rec, tag="High Impact" if idx == 0 else "Quick Win", quick=(idx > 0))
                     )
-                    st.dataframe(audit_df, use_container_width=True, hide_index=True)
-                else:
-                    st.info("No bulleted lines were found. Use '-' or '•' bullets in Experience and Projects.")
+                for gap in coach.critical_gaps[:2]:
+                    if gap not in analysis.recommendations:
+                        suggestion_items.append(render_suggestion_row(gap, tag="Recommended", quick=False))
 
-        # 4. SECTIONS CHECKLIST CARD
+                st.markdown("".join(suggestion_items), unsafe_allow_html=True)
+
+                st.markdown("**Suggested Bullet Improvements**")
+                for idx, rw in enumerate(coach.bullet_rewrites, start=1):
+                    st.markdown(
+                        _clean_html(
+                            f"""
+                            <div class="rewrite-card">
+                                <div class="rewrite-before"><strong>Original #{idx}:</strong> {html.escape(rw.original)}</div>
+                                <div class="rewrite-after"><strong>Improved:</strong> {html.escape(rw.improved)}</div>
+                                <div class="rewrite-why">{html.escape(rw.rationale)}</div>
+                            </div>
+                            """
+                        ),
+                        unsafe_allow_html=True,
+                    )
+
+        # 4. SECTIONS CHECKLIST TAB
         sec_color = "#10b981" if sections_score >= 80 else "#f59e0b"
         section_items = [
             ("Summary", "summary" in analysis.parsed_resume.sections, "Concise pitch aligned to target role"),
@@ -422,50 +428,52 @@ def _render_results_view(repo: DatabaseRepository, has_key: bool) -> None:
             f'</div>'
             for name, ok, hint in section_items
         )
-        with st.container(border=True):
-            st.markdown(
-                _clean_html(
-                    f"""
-                    <div class="saas-card-header">
-                        <div class="saas-card-title">
-                            <span class="saas-icon-circle" style="background:#ecfdf5;color:#059669;">📑</span>
-                            <span>Sections</span>
+        with tab_sections:
+            with st.container(border=True):
+                st.markdown(
+                    _clean_html(
+                        f"""
+                        <div class="saas-card-header">
+                            <div class="saas-card-title">
+                                <span class="saas-icon-circle" style="background:#ecfdf5;color:#059669;">📑</span>
+                                <span>Sections</span>
+                            </div>
+                            <span style="font-weight:700;color:{sec_color};font-size:0.95rem;">{sections_score:.0f}%</span>
                         </div>
-                        <span style="font-weight:700;color:{sec_color};font-size:0.95rem;">{sections_score:.0f}%</span>
-                    </div>
-                    <div class="saas-progress-track">
-                        <div class="saas-progress-fill" style="width:{min(100, int(sections_score))}%;background:{sec_color};"></div>
-                    </div>
-                    <div class="section-grid">{section_cards_html}</div>
-                    """
-                ),
-                unsafe_allow_html=True,
-            )
+                        <div class="saas-progress-track">
+                            <div class="saas-progress-fill" style="width:{min(100, int(sections_score))}%;background:{sec_color};"></div>
+                        </div>
+                        <div class="section-grid">{section_cards_html}</div>
+                        """
+                    ),
+                    unsafe_allow_html=True,
+                )
 
-        # 5. INTERVIEW PREP & UPSKILLING ROADMAP CARD
-        with st.container(border=True):
-            st.markdown(
-                _clean_html(
-                    """
-                    <div class="saas-card-header">
-                        <div class="saas-card-title">
-                            <span class="saas-icon-circle" style="background:#eef2ff;color:#4f46e5;">💬</span>
-                            <span>Next Steps &amp; Interview Prep</span>
+        # 5. INTERVIEW PREP & UPSKILLING ROADMAP TAB
+        with tab_prep:
+            with st.container(border=True):
+                st.markdown(
+                    _clean_html(
+                        """
+                        <div class="saas-card-header">
+                            <div class="saas-card-title">
+                                <span class="saas-icon-circle" style="background:#eef2ff;color:#4f46e5;">💬</span>
+                                <span>Next Steps &amp; Interview Prep</span>
+                            </div>
                         </div>
-                    </div>
-                    """
-                ),
-                unsafe_allow_html=True,
-            )
-            c1, c2 = st.columns(2, gap="medium")
-            with c1:
-                st.markdown("**Skill-Building Actions**")
-                for step in coach.upskilling_roadmap:
-                    st.markdown(f"- {step}")
-            with c2:
-                st.markdown("**Likely Interview Questions**")
-                for idx, q in enumerate(coach.interview_questions, start=1):
-                    st.markdown(f"{idx}. {q}")
+                        """
+                    ),
+                    unsafe_allow_html=True,
+                )
+                c1, c2 = st.columns(2, gap="medium")
+                with c1:
+                    st.markdown("**Skill-Building Actions**")
+                    for step in coach.upskilling_roadmap:
+                        st.markdown(f"- {step}")
+                with c2:
+                    st.markdown("**Likely Interview Questions**")
+                    for idx, q in enumerate(coach.interview_questions, start=1):
+                        st.markdown(f"{idx}. {q}")
 
 
 def _render_landing_view(repo: DatabaseRepository, has_key: bool) -> None:
